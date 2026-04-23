@@ -93,41 +93,6 @@ rs.Render:Connect(function()
     end
 
     for _,p in plrs:GetChildren() do
-        if p == me then continue end
-        local c; local s,_ = pcall(function() c = p.Character end)
-        if not s or not c then continue end
-        if not c:FindFirstChildOfClass("Humanoid") then continue end
-
-        local root = c:FindFirstChild("HumanoidRootPart") or c:FindFirstChild("LowerTorso") or c:FindFirstChild("Torso")
-        if not root then continue end
-        local dm = getDist(root.Position,mpos) * cfg.s2m
-        if dm > cfg.maxDist then continue end
-
-        local op = 1
-        if dm > cfg.fadeIn then
-            op = math.max(cfg.minAlpha, math.min(1, 1-(dm-cfg.fadeIn)/(cfg.fadeOut-cfg.fadeIn)))
-        end
-
-        local head = c:FindFirstChild("Head") or root
-        local sp,vis = toScreen(head.Position)
-        if not vis then continue end
-
-        if cfg.showNames then
-            local n = p.DisplayName or p.Name
-            local b = DrawingImmediate.GetTextBounds(cfg.font,cfg.sz,n)
-            txt(Vector2.new(sp.X-b.X/2, sp.Y-cfg.sz-4), cfg.sz, white, op, n, false)
-        end
-
-        if cfg.showDist then
-            local foot = c:FindFirstChild("LeftFoot") or c:FindFirstChild("RightFoot") or c:FindFirstChild("Left Leg") or c:FindFirstChild("Right Leg") or root
-            local fp,fv = toScreen(foot.Position)
-            if fv then
-                local t = math.floor(dm).."m"
-                local tb = DrawingImmediate.GetTextBounds(cfg.font,cfg.sz,t)
-                txt(Vector2.new(fp.X-tb.X/2, fp.Y+4), cfg.sz, white, op, t, false)
-            end
-        end
-
         if cfg.showSkel then
             local sc = cfg.skelCol
             if c:FindFirstChild("UpperTorso") then
