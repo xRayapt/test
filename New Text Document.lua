@@ -59,40 +59,26 @@ rs.Render:Connect(function()
     local rp = ch:FindFirstChild("HumanoidRootPart") or ch:FindFirstChild("Torso")
     local mpos = rp and rp.Position or cam.CFrame.Position
 
-    if cfg.zombies then
-        local zf = workspace:FindFirstChild("Zombies")
-        if zf then for _,z in zf:GetChildren() do
-            local h = z:FindFirstChild("HumanoidRootPart")
-            if not h then continue end
-            local d = getDist(h.Position,mpos)
-            if d*cfg.s2m > cfg.zombieDist then continue end
-            local s,v = toScreen(h.Position)
-            if not v then continue end
-            local m = math.floor(d*cfg.s2m)
-            txt(s, cfg.sz, cfg.zCol, 1, z.Name, true)
-            txt(Vector2.new(s.X, s.Y+14), cfg.sz, cfg.zCol, 1, "["..m.."m]", true)
-        end end
-    end
-
-    if cfg.vehicles then
-        local vf = workspace:FindFirstChild("Vehicles")
-        if vf then for _,veh in vf:GetChildren() do pcall(function()
-            local s = veh:FindFirstChild("VehicleSeat") or veh:FindFirstChild("DriveSeat")
-            if not s then for _,c in veh:GetChildren() do
-                if c.ClassName == "Part" or c.ClassName == "MeshPart" or c.ClassName == "VehicleSeat" then s = c; break end
-            end end
-            if not s then return end
-            local d = getDist(s.Position,mpos)
-            if d*cfg.s2m > cfg.vehDist then return end
-            local sp,vis = toScreen(s.Position)
-            if not vis then return end
-            local m = math.floor(d*cfg.s2m)
-            txt(sp, cfg.sz, cfg.vCol, 1, veh.Name, true)
-            txt(Vector2.new(sp.X, sp.Y+14), cfg.sz, cfg.vCol, 1, "["..m.."m]", true)
-        end) end end
-    end
-
     for _,p in plrs:GetChildren() do
+        if p == me then continue end
+        local c; local s,_ = pcall(function() c = p.Character end)
+        if not s or not c then continue end
+        if not c:FindFirstChildOfClass("Humanoid") then continue end
+
+        local root = c:FindFirstChild("HumanoidRootPart") or c:FindFirstChild("LowerTorso") or c:FindFirstChild("Torso")
+        if not root then continue end
+        local dm = getDist(root.Position,mpos) * cfg.s2m
+        if dm > cfg.maxDist then continue end
+
+        local op = 1
+        if dm > cfg.fadeIn then
+            op = math.max(cfg.minAlpha, math.min(1, 1-(dm-cfg.fadeIn)/(cfg.fadeOut-cfg.fadeIn)))
+        end
+
+        local head = c:FindFirstChild("Head") or root
+        local sp,vis = toScreen(head.Position)
+        if not vis then continue end
+
         if cfg.showSkel then
             local sc = cfg.skelCol
             if c:FindFirstChild("UpperTorso") then
